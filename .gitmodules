@@ -1,0 +1,3 @@
+[submodule "external/rei-args"]
+	path = external/rei-args
+	url = https://codeberg.org/vyn/rei-args.git
