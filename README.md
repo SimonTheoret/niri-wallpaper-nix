@@ -26,7 +26,7 @@ options:
   -i, --interval      Specify the interval between wallpapers in seconds
   --lock              Lock the screen using swaylock instead of applying a wallpaper
   --never-random      if set, wallpapers order is based on the names of the files
-  -o, --output        The outputs as shown with the command `swaymsg -t get_outputs`, by default the wallpaper will be applied to all outputs
+  -o, --output        The outputs as shown with the command `niri msg outputs`, by default the wallpaper will be applied to all outputs
 --path-magick          Set the path for executing magick
 --path-swaybg          Set the path for executing swaybg
 --path-swaylock        Set the path for executing swaylock
