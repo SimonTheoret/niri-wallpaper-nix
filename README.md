@@ -33,9 +33,13 @@ options:
 --path-swww            Set the path for executing swww
 ```
 
-Example:
+Example in a terminal:
 
 `./niri-wallpaper /path/to/wallpapers -i 3600 -o DP-1`
+
+Example in the niri config file:
+
+`spawn-at-startup "/path/to/niri-wallpaper" "/path/to/wallpapers" "-i" "3600" "-o" "DP-1"`
 
 ## Installation
 
