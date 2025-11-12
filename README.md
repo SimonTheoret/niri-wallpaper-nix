@@ -39,7 +39,7 @@ Example:
 
 ## Installation
 
-First, clone this repository `git clone https://codeberg.org/vyn/niri-wallpaper.git` (or download it the way you prefer).  
+First, clone this repository `git clone --recursive https://codeberg.org/vyn/niri-wallpaper.git` (or download it the way you prefer).  
 
 You only need **gcc** and **cmake**, run these commands in the project directory:
 
