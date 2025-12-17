@@ -1,7 +1,12 @@
 # Niri Wallpaper
 
-Display wallpapers on Niri, this is wrapper for `swaybg`, `swaylock`, `swww` and `magick`, they are
+Display wallpapers on Niri, this is a wrapper utility for `swaybg`, `swaylock`, `swww` and `magick`, they are
 required to run this utility.
+
+`swaybg` is used for the workspaces wallpapers and `swaylock` is used for locking the screen.  
+`magick` is used to blur the wallpaper and then displays it on the backdrop using `swww`.
+
+![niri wallpaper](https://codeberg.org/vyn/niri-wallpaper/raw/branch/main/images/niri-wallpaper.png)
 
 ## Features
 
@@ -12,6 +17,20 @@ required to run this utility.
 - Wallpapers can be chosen randomly
 - Wallpapers can be chosen in alphabetical order
 - No "grey" flash when switching wallpapers
+
+## Setup the backdrop wallpaper
+
+1. The `swww-daemon` needs to be running for the backdrop wallpaper to work.
+2. You need to tell niri that `swww-daemon` will be used for the backdrop.
+
+Here is a quick code snippet to put in your niri config file that will set it up correctly
+```
+spawn-at-startup "swww-daemon"
+layer-rule {
+    match namespace="^swww-daemon$"
+    place-within-backdrop true
+}
+```
 
 ## Usage
 
