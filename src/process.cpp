@@ -31,22 +31,11 @@ process::process(const std::string& exec_path, const std::vector<const char*>& a
 process::~process() { processes.erase(std::ranges::find(processes, this)); }
 
 void process::exec() {
-	if (pipe(_fds) == -1) {
-		throw std::runtime_error("Can't create pipe");
-	}
 	_pid = fork();
 	if (_pid == 0) {
-		dup2(_fds[1], STDOUT_FILENO);
-		close(_fds[0]);
-		//close(_fds[1]);
-		/*close(2);*/
-		/*dup2(1, 2);*/
 		execvp(_exec_path.c_str(), const_cast<char* const*>(_args.data())) ;
 	} else if (_pid > 0) {
 		_killed = false;
-		close(_fds[1]);
-		/*int nbytes = read(_fds[0], _buf, sizeof(_buf));*/
-		/*printf("Output: (%.*s)\n", nbytes, _buf);*/
 	} else {
 		throw std::runtime_error("Can't fork");
 	}

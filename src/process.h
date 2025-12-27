@@ -7,8 +7,6 @@
 #include <sys/wait.h>
 #include <vector>
 
-#define PROCESS_OUTPUT_BUFFER_SIZE 4094
-
 class process {
 	public:
 
@@ -27,9 +25,5 @@ class process {
 	std::vector<const char*> _args;
 	pid_t _pid;
 	bool _killed = true;
-
-	int _fds[2]; // file descriptors for pipe
-	char _buf[PROCESS_OUTPUT_BUFFER_SIZE];
-	ssize_t _nbytes;
 };
 
