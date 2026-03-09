@@ -52,8 +52,8 @@ int main(int argc, char** argv, char** envp) {
 					.description = "Set the path for executing swaylock",
 					.type = rei::args::string,
 				}},
-				{"path-swww", {
-					.description = "Set the path for executing swww",
+				{"path-awww", {
+					.description = "Set the path for executing awww",
 					.type = rei::args::string,
 				}},
 				{"path-magick", {
@@ -87,9 +87,9 @@ int main(int argc, char** argv, char** envp) {
 			exe_path_swaylock = args_values.get_string("path-swaylock");
 		}
 
-		std::string exe_path_swww = "/usr/bin/swww";
-		if (args_values.exists("path-swww")) {
-			exe_path_swww = args_values.get_string("path-swww");
+		std::string exe_path_awww = "/usr/bin/awww";
+		if (args_values.exists("path-awww")) {
+			exe_path_awww = args_values.get_string("path-awww");
 		}
 
 		std::string exe_path_magick = "/usr/bin/magick";
@@ -107,8 +107,8 @@ int main(int argc, char** argv, char** envp) {
 			return 1;
 		}
 
-		if (!std::filesystem::exists(exe_path_swww)) {
-			std::println(stderr, "Executable for swww not found: {}", exe_path_swww);
+		if (!std::filesystem::exists(exe_path_awww)) {
+			std::println(stderr, "Executable for awww not found: {}", exe_path_awww);
 			return 1;
 		}
 
@@ -136,9 +136,9 @@ int main(int argc, char** argv, char** envp) {
 		const auto current_wallpaper = wallpapers.next();
 
 		const auto blured_image_path = blur_image(exe_path_magick, current_wallpaper);
-		process swww_process = make_swww_process(exe_path_swww, blured_image_path, output);
-		swww_process.exec();
-		swww_process.wait();
+		process awww_process = make_awww_process(exe_path_awww, blured_image_path, output);
+		awww_process.exec();
+		awww_process.wait();
 
 		process swaybg_process = make_swaybg_process(exe_path_swaybg, current_wallpaper, output);
 		swaybg_process.exec();
@@ -150,9 +150,9 @@ int main(int argc, char** argv, char** envp) {
 				const auto current_wallpaper = wallpapers.next();
 
 				const auto blured_image_path = blur_image(exe_path_magick, current_wallpaper);
-				process swww_process = make_swww_process(exe_path_swww, blured_image_path, output);
-				swww_process.exec();
-				swww_process.wait();
+				process awww_process = make_awww_process(exe_path_awww, blured_image_path, output);
+				awww_process.exec();
+				awww_process.wait();
 
 				process new_swaybg_process = make_swaybg_process(exe_path_swaybg, current_wallpaper, output);
 				new_swaybg_process.exec();

@@ -1,10 +1,10 @@
 # Niri Wallpaper
 
-Display wallpapers on Niri, this is a wrapper utility for `swaybg`, `swaylock`, `swww` and `magick`, they are
+Display wallpapers on Niri, this is a wrapper utility for `swaybg`, `swaylock`, `awww` and `magick`, they are
 required to run this utility.
 
 `swaybg` is used for the workspaces wallpapers and `swaylock` is used for locking the screen.  
-`magick` is used to blur the wallpaper and then displays it on the backdrop using `swww`.
+`magick` is used to blur the wallpaper and then displays it on the backdrop using `awww`.
 
 ![niri wallpaper](https://codeberg.org/vyn/niri-wallpaper/raw/branch/main/images/niri-wallpaper.png)
 
@@ -20,14 +20,14 @@ required to run this utility.
 
 ## Setup the backdrop wallpaper
 
-1. The `swww-daemon` needs to be running for the backdrop wallpaper to work.
-2. You need to tell niri that `swww-daemon` will be used for the backdrop.
+1. The `awww-daemon` needs to be running for the backdrop wallpaper to work.
+2. You need to tell niri that `awww-daemon` will be used for the backdrop.
 
 Here is a quick code snippet to put in your niri config file that will set it up correctly
 ```
-spawn-at-startup "swww-daemon"
+spawn-at-startup "awww-daemon"
 layer-rule {
-    match namespace="^swww-daemon$"
+    match namespace="^awww-daemon$"
     place-within-backdrop true
 }
 ```
@@ -49,7 +49,7 @@ options:
 --path-magick          Set the path for executing magick
 --path-swaybg          Set the path for executing swaybg
 --path-swaylock        Set the path for executing swaylock
---path-swww            Set the path for executing swww
+--path-awww            Set the path for executing awww
 ```
 
 Example in a terminal:
