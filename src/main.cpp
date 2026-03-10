@@ -98,12 +98,17 @@ int main(int argc, char** argv, char** envp) {
 		}
 
 		std::string exe_path_awww = "/usr/bin/awww";
+		std::string old_exe_path_swww = "/usr/bin/swww";
 		if (args_values.exists("path-awww")) {
 			exe_path_awww = args_values.get_string("path-awww");
+		} else if (!std::filesystem::exists(exe_path_awww)) {
+			/* This is to support the previous name of `awww` which was `swww` */
+			exe_path_awww = old_exe_path_swww;
 		}
 
 		if (!std::filesystem::exists(exe_path_awww)) {
 			std::println(stderr, "Executable for awww not found: {}", exe_path_awww);
+			std::println(stderr, "By default this program looks for {} or {}", exe_path_awww, old_exe_path_swww);
 			return 1;
 		}
 
