@@ -20,6 +20,11 @@ required to run this utility.
 
 ## Setup the backdrop wallpaper
 
+> [!WARNING]
+> The previous name of `awww` was `swww`.  
+> If you're still using an older version please adapt the commands to match your setup:  
+> `awww-daemon` should be `swww-daemon`
+
 1. The `awww-daemon` needs to be running for the backdrop wallpaper to work.
 2. You need to tell niri that `awww-daemon` will be used for the backdrop.
 
@@ -49,7 +54,7 @@ options:
 --path-magick          Set the path for executing magick
 --path-swaybg          Set the path for executing swaybg
 --path-swaylock        Set the path for executing swaylock
---path-awww            Set the path for executing awww
+--path-awww            Set the path for executing awww (default looks for both awww and swww)
 ```
 
 Example in a terminal:
