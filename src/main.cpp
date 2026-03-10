@@ -82,24 +82,14 @@ int main(int argc, char** argv, char** envp) {
 			exe_path_swaybg = args_values.get_string("path-swaybg");
 		}
 
-		std::string exe_path_swaylock = "/usr/bin/swaylock";
-		if (args_values.exists("path-swaylock")) {
-			exe_path_swaylock = args_values.get_string("path-swaylock");
-		}
-
-		std::string exe_path_awww = "/usr/bin/awww";
-		if (args_values.exists("path-awww")) {
-			exe_path_awww = args_values.get_string("path-awww");
-		}
-
-		std::string exe_path_magick = "/usr/bin/magick";
-		if (args_values.exists("path-magick")) {
-			exe_path_magick = args_values.get_string("path-magick");
-		}
-
 		if (!std::filesystem::exists(exe_path_swaybg)) {
 			std::println(stderr, "Executable for swaybg not found: {}", exe_path_swaybg);
 			return 1;
+		}
+
+		std::string exe_path_swaylock = "/usr/bin/swaylock";
+		if (args_values.exists("path-swaylock")) {
+			exe_path_swaylock = args_values.get_string("path-swaylock");
 		}
 
 		if (!std::filesystem::exists(exe_path_swaylock)) {
@@ -107,9 +97,19 @@ int main(int argc, char** argv, char** envp) {
 			return 1;
 		}
 
+		std::string exe_path_awww = "/usr/bin/awww";
+		if (args_values.exists("path-awww")) {
+			exe_path_awww = args_values.get_string("path-awww");
+		}
+
 		if (!std::filesystem::exists(exe_path_awww)) {
 			std::println(stderr, "Executable for awww not found: {}", exe_path_awww);
 			return 1;
+		}
+
+		std::string exe_path_magick = "/usr/bin/magick";
+		if (args_values.exists("path-magick")) {
+			exe_path_magick = args_values.get_string("path-magick");
 		}
 
 		if (!std::filesystem::exists(exe_path_magick)) {
