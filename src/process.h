@@ -1,6 +1,5 @@
 #pragma once
 
-#include <iostream>
 #include <sched.h>
 #include <string>
 #include <unistd.h>

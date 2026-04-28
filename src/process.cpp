@@ -2,6 +2,7 @@
 #include <csignal>
 #include <unistd.h>
 #include <vector>
+#include <iostream>
 
 
 std::vector<process*> processes;
