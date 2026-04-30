@@ -8,7 +8,6 @@
 std::vector<process*> processes;
 
 void signal_handler(int sig) {
-	std::cout << "received signal: " << sig << std::endl;
 	for (const auto& process : processes) {
 		process->kill();
 	}
@@ -29,7 +28,31 @@ process::process(const std::string& exec_path, const std::vector<const char*>& a
 	processes.push_back(this);
 }
 
-process::~process() { processes.erase(std::ranges::find(processes, this)); }
+process::process(process&& o) {
+	_is_valid = true;
+	_exec_path = o._exec_path;
+	_args = o._args;
+	_pid = o._pid;
+	_killed = o._killed;
+	o._is_valid = false;
+}
+
+process& process::operator=(process&& o) {
+	_is_valid = true;
+	_exec_path = o._exec_path;
+	_args = o._args;
+	_pid = o._pid;
+	_killed = o._killed;
+	o._is_valid = false;
+	return *this;
+}
+
+process::~process() { 
+	if (!_is_valid) {
+		return;
+	}
+	processes.erase(std::ranges::find(processes, this));
+}
 
 void process::exec() {
 	_pid = fork();

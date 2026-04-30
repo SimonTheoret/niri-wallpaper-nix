@@ -1,11 +1,12 @@
 #include "rei-args/args.h"
+#include "apply_wallpaper.h"
 #include "process.h"
 #include "wallpapers.h"
 #include "make_process.h"
-#include <cstdio>
 #include <exception>
 #include <filesystem>
 #include <iostream>
+#include <optional>
 #include <ostream>
 #include <print>
 #include <string>
@@ -138,42 +139,43 @@ int main(int argc, char** argv, char** envp) {
 			return 0;
 		}
 
-		const auto current_wallpaper = wallpapers.next();
-
-		const auto blured_image_path = blur_image(exe_path_magick, current_wallpaper);
-		process awww_process = make_awww_process(exe_path_awww, blured_image_path, output);
-		awww_process.exec();
-		awww_process.wait();
-
-		process swaybg_process = make_swaybg_process(exe_path_swaybg, current_wallpaper, output);
-		swaybg_process.exec();
-
-		if (args_values.exists("interval")) {
-			int interval = args_values.get_int("interval");
-			while (true) {
-				sleep(interval);
-				const auto current_wallpaper = wallpapers.next();
-
-				const auto blured_image_path = blur_image(exe_path_magick, current_wallpaper);
-				process awww_process = make_awww_process(exe_path_awww, blured_image_path, output);
-				awww_process.exec();
-				awww_process.wait();
-
-				process new_swaybg_process = make_swaybg_process(exe_path_swaybg, current_wallpaper, output);
-				new_swaybg_process.exec();
-
-				sleep(1);
-				swaybg_process.kill();
-				swaybg_process = new_swaybg_process;
+		ApplyWallpaperConfig config = {
+			.apply_on_wallpaper = true,
+			.apply_on_backdrop = true,
+			.output = output,
+			.tools = {
+				.magick_path = exe_path_magick,
+				.awww_path = exe_path_awww,
+				.swaybg_path = exe_path_swaybg
 			}
-		} else {
-			char ch;
-			while (ch != 'q') {
-				ch = std::cin.get();
+		};
+
+		std::optional<ApplyWallpaperResult> last_res = std::nullopt;
+		bool should_continue = true;
+
+		while (should_continue) {
+			const auto current_wallpaper = wallpapers.next();
+			auto res = apply_wallpaper(current_wallpaper, config);
+
+			if (last_res.has_value()) {
+				sleep(1);
+				last_res->swaybg_process.kill();
+			}
+
+			last_res.emplace(std::move(res));
+
+			if (args_values.exists("interval")) {
+				int interval = args_values.get_int("interval");
+				sleep(interval);
+			} else {
+				while (std::cin.get() != 'q') {}
+				should_continue = false;
 			}
 		}
 
-		swaybg_process.kill();
+		if (last_res.has_value()) {
+			last_res->swaybg_process.kill();
+		}
 		return 0;
 	} catch (std::exception& e) {
 		std::cerr << e.what() << std::endl;

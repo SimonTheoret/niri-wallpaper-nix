@@ -14,6 +14,7 @@ add_executable(niri-wallpaper
 	src/wallpapers.cpp
 	src/process.cpp
 	src/make_process.cpp
+	src/apply_wallpaper.cpp
 )
 
 add_subdirectory(external/rei-args)
