@@ -44,10 +44,22 @@ int main(int argc, char** argv, char** envp) {
 					.description = "Lock the screen using swaylock instead of applying a wallpaper",
 					.type = rei::args::boolean,
 				}},
+				{"no-background", {
+					.description = "Do not change change the background wallpaper, in case you only want the backdrop wallpaper",
+					.type = rei::args::boolean,
+				}},
+				{"no-backdrop", {
+					.description = "Do not change change the backdrop wallpaper, in case you only want the background wallpaper",
+					.type = rei::args::boolean,
+				}},
 				{"help", {
 					.aliases = {"h"},
 					.description = "Show help",
 					.type = rei::args::boolean,
+				}},
+				{"path-awww", {
+					.description = "Set the path for executing awww",
+					.type = rei::args::string,
 				}},
 				{"path-swaybg", {
 					.description = "Set the path for executing swaybg",
@@ -55,10 +67,6 @@ int main(int argc, char** argv, char** envp) {
 				}},
 				{"path-swaylock", {
 					.description = "Set the path for executing swaylock",
-					.type = rei::args::string,
-				}},
-				{"path-awww", {
-					.description = "Set the path for executing awww",
 					.type = rei::args::string,
 				}},
 				{"path-magick", {
@@ -144,8 +152,8 @@ int main(int argc, char** argv, char** envp) {
 		}
 
 		ApplyWallpaperConfig config = {
-			.apply_on_wallpaper = true,
-			.apply_on_backdrop = true,
+			.apply_on_background = !args_values.exists("no-background"),
+			.apply_on_backdrop = !args_values.exists("no-backdrop"),
 			.output = output,
 			.tools = {
 				.magick_path = exe_path_magick,
@@ -164,11 +172,11 @@ int main(int argc, char** argv, char** envp) {
 
 		while (should_continue) {
 			const auto current_wallpaper = wallpapers.next();
-			if (backdrop_wallpaper.has_value()) {
+			if (config.apply_on_backdrop && backdrop_wallpaper.has_value()) {
 				const auto blured_image_path = blur_image(config.tools.magick_path, current_wallpaper);
 				backdrop_wallpaper.value()->set_wallpaper(blured_image_path);
 			}
-			if (background_wallpaper.has_value()) {
+			if (config.apply_on_background && background_wallpaper.has_value()) {
 				background_wallpaper.value()->set_wallpaper(current_wallpaper);
 			}
 
