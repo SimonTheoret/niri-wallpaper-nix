@@ -53,6 +53,14 @@ int main(int argc, char** argv, char** envp) {
 					.description = "Do not change change the backdrop wallpaper, in case you only want the workspaces wallpaper",
 					.type = rei::args::boolean,
 				}},
+				{"blur-backdrop", {
+					.description = "Blur the backdrop wallpaper",
+					.type = rei::args::boolean,
+				}},
+				{"blur-workspaces", {
+					.description = "Blur the workspaces wallpaper",
+					.type = rei::args::boolean,
+				}},
 				{"use-swaybg", {
 					.description = "Use swaybg instead of awww for the workspaces wallpaper instead of awww",
 					.type = rei::args::boolean,
@@ -182,6 +190,9 @@ int main(int argc, char** argv, char** envp) {
 		std::vector<std::string> workspaces_args;
 		std::vector<std::string> backdrop_args;
 
+		bool blur_workspaces = args_values.exists("blur-workspaces");
+		bool blur_backdrop = args_values.exists("blur-backdrop");
+
 		using std::operator""sv;
 
 		if (!args_values.get_string("workspaces-process-args").empty()) {
@@ -219,13 +230,16 @@ int main(int argc, char** argv, char** envp) {
 		bool should_continue = true;
 
 		while (should_continue) {
-			const auto current_wallpaper = wallpapers.next();
+			const auto wp = wallpapers.next();
+			std::string blured_wp;
+			if (blur_workspaces || blur_backdrop) {
+				blured_wp = blur_image(config.tools.magick_path, wp);
+			}
 			if (backdrop_wallpaper.has_value()) {
-				const auto blured_image_path = blur_image(config.tools.magick_path, current_wallpaper);
-				backdrop_wallpaper.value()->set_wallpaper(blured_image_path);
+				backdrop_wallpaper.value()->set_wallpaper(blur_backdrop ? blured_wp : wp);
 			}
 			if (workspaces_wallpaper.has_value()) {
-				workspaces_wallpaper.value()->set_wallpaper(current_wallpaper);
+				workspaces_wallpaper.value()->set_wallpaper(blur_workspaces ? blured_wp : wp);
 			}
 
 			if (args_values.exists("interval")) {
