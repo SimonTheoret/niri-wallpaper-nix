@@ -9,7 +9,7 @@
 class process {
 	public:
 
-	process(const std::string& exec_path, const std::vector<const char*>& args);
+	process(const std::string& exec_path, const std::vector<std::string>& args);
 	process(const process&) = delete;
 	process& operator=(const process&) = delete;
 
@@ -26,7 +26,8 @@ class process {
 	private:
 
 	std::string _exec_path;
-	std::vector<const char*> _args;
+	std::vector<std::string> _args;
+	std::vector<const char*> _c_str_args;
 	pid_t _pid;
 	bool _killed = true;
 	bool _is_valid = true;

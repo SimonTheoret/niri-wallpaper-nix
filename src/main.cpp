@@ -13,6 +13,7 @@
 #include <ostream>
 #include <print>
 #include <string>
+#include <vector>
 #include "SwaybgInstance.h"
 
 int main(int argc, char** argv, char** envp) {
@@ -56,12 +57,12 @@ int main(int argc, char** argv, char** envp) {
 					.description = "Use swaybg instead of awww for the background wallpaper instead of awww",
 					.type = rei::args::boolean,
 				}},
-				{"background-namespace", {
-					.description = "Specify the namespace for the background wallpaper",
+				{"background-args", {
+					.description = "Arguments that will be passed to the process of the background wallpaper",
 					.type = rei::args::string,
 				}},
-				{"backdrop-namespace", {
-					.description = "Specify the namespace for the backdrop wallpaper (default: \"backdrop\")",
+				{"backdrop-args", {
+					.description = "Arguments that will be passed to the process of the backdrop wallpaper",
 					.type = rei::args::string,
 				}},
 				{"help", {
@@ -178,12 +179,29 @@ int main(int argc, char** argv, char** envp) {
 		std::optional<std::unique_ptr<IWallpaperInstance>> background_wallpaper;
 		std::optional<std::unique_ptr<IWallpaperInstance>> backdrop_wallpaper;
 
+		std::vector<std::string> background_args;
+		std::vector<std::string> backdrop_args;
+
+		using std::operator""sv;
+
+		if (!args_values.get_string("background-args").empty()) {
+			for(auto arg : std::views::split(args_values.get_string("background-args"), " "sv)) {
+				background_args.push_back(std::string(std::string_view(arg)));
+			}
+		}
+
+		if (!args_values.get_string("backdrop-args").empty()) {
+			for(auto arg : std::views::split(args_values.get_string("backdrop-args"), " "sv)) {
+				backdrop_args.push_back(std::string(std::string_view(arg)));
+			}
+		}
+
 		if (config.use_swaybg) {
 			background_wallpaper = std::make_unique<SwaybgInstance>(exe_path_swaybg, output);
 		} else {
-			background_wallpaper = std::make_unique<AwwwInstance>(exe_path_awww, output, args_values.get_string("background-namespace", ""));
+			background_wallpaper = std::make_unique<AwwwInstance>(exe_path_awww, background_args);
 		}
-		backdrop_wallpaper = std::make_unique<AwwwInstance>(exe_path_awww, output, args_values.get_string("background-namespace", "backdrop"));
+		backdrop_wallpaper = std::make_unique<AwwwInstance>(exe_path_awww, backdrop_args, true);
 
 		bool should_continue = true;
 

@@ -4,7 +4,6 @@
 #include <vector>
 #include <iostream>
 
-
 std::vector<process*> processes;
 
 void signal_handler(int sig) {
@@ -14,12 +13,15 @@ void signal_handler(int sig) {
 	exit(1);
 }
 
-process::process(const std::string& exec_path, const std::vector<const char*>& args) : _exec_path(exec_path) {
-	this->_args.push_back(this->_exec_path.c_str());
-	for (auto& arg : args) {
-		this->_args.push_back(arg);
+process::process(const std::string& exec_path, const std::vector<std::string>& args) : _exec_path(exec_path), _args(args) {
+	
+	this->_c_str_args.push_back(this->_exec_path.c_str());
+	for (auto& arg : _args) {
+		this->_c_str_args.push_back(arg.c_str());
 	}
-	this->_args.push_back(0);
+
+	this->_c_str_args.push_back(0);
+	
 	static bool signal_handler_created = false;
 	if (!signal_handler_created) {
 		signal_handler_created = true;
@@ -57,7 +59,7 @@ process::~process() {
 void process::exec() {
 	_pid = fork();
 	if (_pid == 0) {
-		execvp(_exec_path.c_str(), const_cast<char* const*>(_args.data())) ;
+		execvp(_exec_path.c_str(), const_cast<char* const*>(_c_str_args.data())) ;
 	} else if (_pid > 0) {
 		_killed = false;
 	} else {
