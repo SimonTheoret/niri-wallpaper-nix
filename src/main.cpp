@@ -197,7 +197,7 @@ int main(int argc, char** argv, char** envp) {
 		}
 
 		if (config.use_swaybg) {
-			background_wallpaper = std::make_unique<SwaybgInstance>(exe_path_swaybg, output);
+			background_wallpaper = std::make_unique<SwaybgInstance>(exe_path_swaybg, background_args);
 		} else {
 			background_wallpaper = std::make_unique<AwwwInstance>(exe_path_awww, background_args);
 		}
