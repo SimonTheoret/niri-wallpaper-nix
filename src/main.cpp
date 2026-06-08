@@ -45,23 +45,23 @@ int main(int argc, char** argv, char** envp) {
 					.description = "Lock the screen using swaylock instead of applying a wallpaper",
 					.type = rei::args::boolean,
 				}},
-				{"no-background", {
-					.description = "Do not change change the background wallpaper, in case you only want the backdrop wallpaper",
+				{"no-workspaces-wallpaper", {
+					.description = "Do not change change the workspaces wallpaper, in case you only want the backdrop wallpaper",
 					.type = rei::args::boolean,
 				}},
-				{"no-backdrop", {
-					.description = "Do not change change the backdrop wallpaper, in case you only want the background wallpaper",
+				{"no-backdrop-wallpaper", {
+					.description = "Do not change change the backdrop wallpaper, in case you only want the workspaces wallpaper",
 					.type = rei::args::boolean,
 				}},
 				{"use-swaybg", {
-					.description = "Use swaybg instead of awww for the background wallpaper instead of awww",
+					.description = "Use swaybg instead of awww for the workspaces wallpaper instead of awww",
 					.type = rei::args::boolean,
 				}},
-				{"background-args", {
-					.description = "Arguments that will be passed to the process of the background wallpaper",
+				{"workspaces-process-args", {
+					.description = "Arguments that will be passed to the process of the workspaces wallpaper",
 					.type = rei::args::string,
 				}},
-				{"backdrop-args", {
+				{"backdrop-process-args", {
 					.description = "Arguments that will be passed to the process of the backdrop wallpaper",
 					.type = rei::args::string,
 				}},
@@ -165,8 +165,8 @@ int main(int argc, char** argv, char** envp) {
 		}
 
 		ApplyWallpaperConfig config = {
-			.apply_on_background = !args_values.exists("no-background"),
-			.apply_on_backdrop = !args_values.exists("no-backdrop"),
+			.apply_on_workspaces = !args_values.exists("no-workspaces-wallpaper"),
+			.apply_on_backdrop = !args_values.exists("no-backdrop-wallpaper"),
 			.use_swaybg = args_values.exists("use-swaybg"),
 			.output = output,
 			.tools = {
@@ -176,40 +176,40 @@ int main(int argc, char** argv, char** envp) {
 			}
 		};
 
-		std::optional<std::unique_ptr<IWallpaperInstance>> background_wallpaper;
+		std::optional<std::unique_ptr<IWallpaperInstance>> workspaces_wallpaper;
 		std::optional<std::unique_ptr<IWallpaperInstance>> backdrop_wallpaper;
 
-		std::vector<std::string> background_args;
+		std::vector<std::string> workspaces_args;
 		std::vector<std::string> backdrop_args;
 
 		using std::operator""sv;
 
-		if (!args_values.get_string("background-args").empty()) {
-			for(auto arg : std::views::split(args_values.get_string("background-args"), " "sv)) {
-				background_args.push_back(std::string(std::string_view(arg)));
+		if (!args_values.get_string("workspaces-process-args").empty()) {
+			for(auto arg : std::views::split(args_values.get_string("workspaces-process-args"), " "sv)) {
+				workspaces_args.push_back(std::string(std::string_view(arg)));
 			}
 		}
 
-		if (!args_values.get_string("backdrop-args").empty()) {
-			for(auto arg : std::views::split(args_values.get_string("backdrop-args"), " "sv)) {
+		if (!args_values.get_string("backdrop-process-args").empty()) {
+			for(auto arg : std::views::split(args_values.get_string("backdrop-process-args"), " "sv)) {
 				backdrop_args.push_back(std::string(std::string_view(arg)));
 			}
 		}
 
-		if (!config.apply_on_background && !config.apply_on_backdrop) {
-			std::println("You might have made an error using both --no-background and --no-backdrop :)");
+		if (!config.apply_on_workspaces && !config.apply_on_backdrop) {
+			std::println("You might have made an error using both --no-workspaces-wallpaper and --no-backdrop-wallpaper :)");
 			return 1;
 		}
 
-		if (!config.apply_on_background && config.use_swaybg) {
-			std::println("You might have made an error using both --use-swaybg and --no-background :)");
+		if (!config.apply_on_workspaces && config.use_swaybg) {
+			std::println("You might have made an error using both --use-swaybg and --no-workspaces-wallpaper :)");
 			return 1;
 		}
 
-		if (config.apply_on_background && config.use_swaybg) {
-			background_wallpaper = std::make_unique<SwaybgInstance>(exe_path_swaybg, background_args);
-		} else if (config.apply_on_background) {
-			background_wallpaper = std::make_unique<AwwwInstance>(exe_path_awww, background_args);
+		if (config.apply_on_workspaces && config.use_swaybg) {
+			workspaces_wallpaper = std::make_unique<SwaybgInstance>(exe_path_swaybg, workspaces_args);
+		} else if (config.apply_on_workspaces) {
+			workspaces_wallpaper = std::make_unique<AwwwInstance>(exe_path_awww, workspaces_args);
 		}
 
 		if (config.apply_on_backdrop) {
@@ -224,8 +224,8 @@ int main(int argc, char** argv, char** envp) {
 				const auto blured_image_path = blur_image(config.tools.magick_path, current_wallpaper);
 				backdrop_wallpaper.value()->set_wallpaper(blured_image_path);
 			}
-			if (background_wallpaper.has_value()) {
-				background_wallpaper.value()->set_wallpaper(current_wallpaper);
+			if (workspaces_wallpaper.has_value()) {
+				workspaces_wallpaper.value()->set_wallpaper(current_wallpaper);
 			}
 
 			if (args_values.exists("interval")) {

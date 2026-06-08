@@ -12,7 +12,7 @@ struct WallpaperTools {
 };
 
 struct ApplyWallpaperConfig {
-	bool apply_on_background = true;
+	bool apply_on_workspaces = true;
 	bool apply_on_backdrop = true;
 	bool use_swaybg = false;
 	std::string output = "*";
