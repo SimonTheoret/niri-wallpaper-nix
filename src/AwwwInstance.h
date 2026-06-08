@@ -4,23 +4,37 @@
 #include "IWallpaperInstance.h"
 #include <string>
 
+
 class AwwwInstance : public IWallpaperInstance {
+
+	using string = std::string;
+
 	public:
 
-	AwwwInstance(const std::string& swaybg_path, const std::string& outputs)
-	: _awww_path(swaybg_path), _outputs(outputs) 
+	AwwwInstance(const string& swaybg_path, const string& outputs, const string& namespace_name = "")
+	: _awww_path(swaybg_path), _outputs(outputs), _namespace_name(namespace_name)
 	{
 
 	}
 
-	void set_wallpaper(const std::string& wallpaper_path) override {
-		process awww_process = make_awww_process(_awww_path, wallpaper_path, _outputs);
+	void set_wallpaper(const string& wallpaper_path) override {
+		std::vector<const char*> args {
+			"img",
+			"--transition-type=none",
+			wallpaper_path.c_str()
+		};
+		if (!_namespace_name.empty()) {
+			args.push_back("--namespace");
+			args.push_back(_namespace_name.c_str());
+		}
+		process awww_process = process(_awww_path, args);
 		awww_process.exec();
 		awww_process.wait();
 	};
 
 	private:
 
-	std::string _awww_path;
-	std::string _outputs;
+	string _awww_path;
+	string _outputs;
+	string _namespace_name;
 };

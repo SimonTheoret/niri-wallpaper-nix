@@ -1,4 +1,4 @@
-#include "rei-args/args.h"
+#include "rei-args/rei-args.h"
 #include "AwwwInstance.h"
 #include "apply_wallpaper.h"
 #include "process.h"
@@ -18,7 +18,7 @@
 int main(int argc, char** argv, char** envp) {
 
 	try {
-		auto args_definition = rei::args::args_definition {
+		auto args_definition = rei::args::arguments_definition {
 			{
 				{"path", {
 					.description = "The path to the directory containing the wallpapers",
@@ -52,6 +52,18 @@ int main(int argc, char** argv, char** envp) {
 					.description = "Do not change change the backdrop wallpaper, in case you only want the background wallpaper",
 					.type = rei::args::boolean,
 				}},
+				{"use-swaybg", {
+					.description = "Use swaybg instead of awww for the background wallpaper instead of awww",
+					.type = rei::args::boolean,
+				}},
+				{"background-namespace", {
+					.description = "Specify the namespace for the background wallpaper",
+					.type = rei::args::string,
+				}},
+				{"backdrop-namespace", {
+					.description = "Specify the namespace for the backdrop wallpaper (default: \"backdrop\")",
+					.type = rei::args::string,
+				}},
 				{"help", {
 					.aliases = {"h"},
 					.description = "Show help",
@@ -79,14 +91,14 @@ int main(int argc, char** argv, char** envp) {
 
 		if (args_parsing_result.error.has_value()) {
 			std::cout << args_parsing_result.error.value() << std::endl;
-			args_definition.print_help();
+			args_definition.print_help("niri-wallpaper");
 			return 1;
 		}
 
 		auto& args_values = args_parsing_result.values.value();
 
 		if (args_values.exists("help")) {
-			args_definition.print_help();
+			args_definition.print_help("niri-wallpaper");
 			return 0;
 		}
 
@@ -154,6 +166,7 @@ int main(int argc, char** argv, char** envp) {
 		ApplyWallpaperConfig config = {
 			.apply_on_background = !args_values.exists("no-background"),
 			.apply_on_backdrop = !args_values.exists("no-backdrop"),
+			.use_swaybg = args_values.exists("use-swaybg"),
 			.output = output,
 			.tools = {
 				.magick_path = exe_path_magick,
@@ -165,8 +178,12 @@ int main(int argc, char** argv, char** envp) {
 		std::optional<std::unique_ptr<IWallpaperInstance>> background_wallpaper;
 		std::optional<std::unique_ptr<IWallpaperInstance>> backdrop_wallpaper;
 
-		background_wallpaper = std::make_unique<SwaybgInstance>(exe_path_swaybg, output);
-		backdrop_wallpaper = std::make_unique<AwwwInstance>(exe_path_awww, output);
+		if (config.use_swaybg) {
+			background_wallpaper = std::make_unique<SwaybgInstance>(exe_path_swaybg, output);
+		} else {
+			background_wallpaper = std::make_unique<AwwwInstance>(exe_path_awww, output, args_values.get_string("background-namespace", ""));
+		}
+		backdrop_wallpaper = std::make_unique<AwwwInstance>(exe_path_awww, output, args_values.get_string("background-namespace", "backdrop"));
 
 		bool should_continue = true;
 
