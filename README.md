@@ -1,69 +1,113 @@
 # Niri Wallpaper
 
-Display wallpapers on Niri, this is a wrapper utility for `swaybg`, `swaylock`, `awww` and `magick`, they are
-required to run this utility.
-
-`swaybg` is used for the workspaces wallpapers and `swaylock` is used for locking the screen.  
-`magick` is used to blur the wallpaper and then displays it on the backdrop using `awww`.
+This is a wrapper utility to display your wallpapers on the workspaces and the backdrop on Niri, it uses other known utilities and add some nice to have feature on top.
 
 ![niri wallpaper](https://codeberg.org/vyn/niri-wallpaper/raw/branch/main/images/niri-wallpaper.png)
 
 ## Features
 
-- Set the backdrop wallpaper with a blur effect 
-- Specify a directory containing all your wallpapers
-- Specify for which display
-- Set interval to automatically change wallpaper after some time
-- Wallpapers can be chosen randomly
-- Wallpapers can be chosen in alphabetical order
-- No "grey" flash when switching wallpapers
+- Apply wallpapers on workspaces and the backdrop
+- Add animation effect to workspaces and/or backdrop wallpapers
+- Add blur effect to workspaces and/or backdrop wallpapers
+- Specify an interval to rotate you wallpapers
+- Wallpapers can be chosen randomly in a directory
+- Wallpapers can be chosen in alphabetical order in a directory
+- Pass additional command line argument to the underlying process displaying the wallpaper
+- If using swaybg, no "grey" flash when switching wallpapers
 
-## Setup the backdrop wallpaper
+## Dependencies
+
+(almost) required:
+
+- `awww` is the default utility to apply wallpapers both on the workspaces and the backdrop.  
+It's required unless you want to only use `swaybg`, see below.
+
+optional:
+
+- `swaybg` can be used as an alternative for the workspaces only.  
+- `magick` can be used to blur the wallpaper either on the workspaces and the backdrop.
+
+## Setup
 
 > [!WARNING]
 > The previous name of `awww` was `swww`.  
 > If you're still using an older version please adapt the commands to match your setup:  
-> `awww-daemon` should be `swww-daemon`
 
-1. The `awww-daemon` needs to be running for the backdrop wallpaper to work.
-2. You need to tell niri that `awww-daemon` will be used for the backdrop.
+1. Start the `awww-daemon` daemon for the workspaces wallpaper.
+2. Additionaly, start another `awww-daemon` daemon instance with the "backdrop" namespace.
+3. Config Niri to use the correct `awww-daemon` for the backdrop.
 
 Here is a quick code snippet to put in your niri config file that will set it up correctly
 ```
+// Spawn the awww daemon for the workspaces wallpaper
 spawn-at-startup "awww-daemon"
+
+// Spawn the second awww daemon for the backdrop wallpaper with the namespace
+spawn-at-startup "awww-daemon" "--namespace" "backdrop"
+
+// Tell Niri to use the "backdrop" namespace for the backdrop.
 layer-rule {
-    match namespace="^awww-daemon$"
+    match namespace="^awww-daemonbackdrop$"
     place-within-backdrop true
 }
 ```
 
 ## Usage
 
+Example in a terminal:
+```bash
+./niri-wallpaper /path/to/wallpapers \
+	-i 3600 \
+	--workspaces-process-args "--transition-type grow" \
+	--blur-backdrop
+```
+
+Example in the niri config file:
+
+`spawn-at-startup "/path/to/niri-wallpaper" "/path/to/wallpapers" "-i" "3600" "--workspaces-process-args" "--transition-type grow" "--blur-backdrop"`
+
+List of arguments:
+
 ```
 usage: niri-wallpaper [options] <path>
 
 required:
-  path                The path to the directory containing the wallpapers
+  path                           The path to the directory containing the wallpapers
 
 options:
-  -h, --help          Show help
-  -i, --interval      Specify the interval between wallpapers in seconds
-  --lock              Lock the screen using swaylock instead of applying a wallpaper
-  --never-random      if set, wallpapers order is based on the names of the files
-  -o, --output        The outputs as shown with the command `niri msg outputs`, by default the wallpaper will be applied to all outputs
---path-magick          Set the path for executing magick
---path-swaybg          Set the path for executing swaybg
---path-swaylock        Set the path for executing swaylock
---path-awww            Set the path for executing awww (default looks for both awww and swww)
+--blur-backdrop                        Blur the backdrop wallpaper
+--blur-workspaces                      Blur the workspaces wallpaper
+--workspaces-process-args <string>     Arguments that will be passed to the process of the workspaces wallpaper
+--backdrop-process-args <string>       Arguments that will be passed to the process of the backdrop wallpaper
+--interval, -i <number>                Specify the interval between wallpapers in seconds
+--never-random                         if set, wallpapers order is based on the names of the files
+--no-backdrop-wallpaper                Do not change change the backdrop wallpaper, in case you only want the workspaces wallpaper
+--no-workspaces-wallpaper              Do not change change the workspaces wallpaper, in case you only want the backdrop wallpaper
+--path-awww <string>                   Set the path for executing awww
+--path-magick <string>                 Set the path for executing magick
+--path-swaybg <string>                 Set the path for executing swaybg
+--path-swaylock <string>               Set the path for executing swaylock
+--use-swaybg                           Use swaybg instead of awww for the workspaces wallpaper instead of awww
+--lock                                 Lock the screen using swaylock instead of applying a wallpaper
+--help, -h                             Show help
 ```
 
-Example in a terminal:
+## Animations & Effects
 
-`./niri-wallpaper /path/to/wallpapers -i 3600 -o DP-1`
+Because this utility use `awww` under the hood, you can pass any argument to it using the
+`--workspaces-process-args` and `--backdrop-process-args` arguments.  
+[See the awww page](https://codeberg.org/LGFae/awww), or better : `man awww-img`  
+  
+You can blur the wallpapers with `--blur-workspaces` and `--blur-backdrop`, this use `magick`
+under the hood.
 
-Example in the niri config file:
+if you use the `--use-swaybg` argument, the `--workspaces-process-args` will work too.
 
-`spawn-at-startup "/path/to/niri-wallpaper" "/path/to/wallpapers" "-i" "3600" "-o" "DP-1"`
+## Using swaybg
+
+`swaybg` is lighter on memory than `awww`, if you don't need any of the animations/effets and
+don't care about the backdrop wallpaper but you still want the wallpapers rotation, you can
+use the `--use-swaybg` and `--no-backdrop-wallpaper` arguments.
 
 ## Installation
 
