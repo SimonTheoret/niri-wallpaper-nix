@@ -1,15 +1,19 @@
 #include "rei-args/args.h"
+#include "AwwwInstance.h"
 #include "apply_wallpaper.h"
 #include "process.h"
+#include "IWallpaperInstance.h"
 #include "wallpapers.h"
 #include "make_process.h"
 #include <exception>
 #include <filesystem>
 #include <iostream>
+#include <memory>
 #include <optional>
 #include <ostream>
 #include <print>
 #include <string>
+#include "SwaybgInstance.h"
 
 int main(int argc, char** argv, char** envp) {
 
@@ -150,19 +154,23 @@ int main(int argc, char** argv, char** envp) {
 			}
 		};
 
-		std::optional<ApplyWallpaperResult> last_res = std::nullopt;
+		std::optional<std::unique_ptr<IWallpaperInstance>> background_wallpaper;
+		std::optional<std::unique_ptr<IWallpaperInstance>> backdrop_wallpaper;
+
+		background_wallpaper = std::make_unique<SwaybgInstance>(exe_path_swaybg, output);
+		backdrop_wallpaper = std::make_unique<AwwwInstance>(exe_path_awww, output);
+
 		bool should_continue = true;
 
 		while (should_continue) {
 			const auto current_wallpaper = wallpapers.next();
-			auto res = apply_wallpaper(current_wallpaper, config);
-
-			if (last_res.has_value()) {
-				sleep(1);
-				last_res->swaybg_process.kill();
+			if (backdrop_wallpaper.has_value()) {
+				const auto blured_image_path = blur_image(config.tools.magick_path, current_wallpaper);
+				backdrop_wallpaper.value()->set_wallpaper(blured_image_path);
 			}
-
-			last_res.emplace(std::move(res));
+			if (background_wallpaper.has_value()) {
+				background_wallpaper.value()->set_wallpaper(current_wallpaper);
+			}
 
 			if (args_values.exists("interval")) {
 				int interval = args_values.get_int("interval");
@@ -172,10 +180,7 @@ int main(int argc, char** argv, char** envp) {
 				should_continue = false;
 			}
 		}
-
-		if (last_res.has_value()) {
-			last_res->swaybg_process.kill();
-		}
+		
 		return 0;
 	} catch (std::exception& e) {
 		std::cerr << e.what() << std::endl;
