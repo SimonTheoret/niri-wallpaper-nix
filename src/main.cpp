@@ -196,22 +196,35 @@ int main(int argc, char** argv, char** envp) {
 			}
 		}
 
-		if (config.use_swaybg) {
+		if (!config.apply_on_background && !config.apply_on_backdrop) {
+			std::println("You might have made an error using both --no-background and --no-backdrop :)");
+			return 1;
+		}
+
+		if (!config.apply_on_background && config.use_swaybg) {
+			std::println("You might have made an error using both --use-swaybg and --no-background :)");
+			return 1;
+		}
+
+		if (config.apply_on_background && config.use_swaybg) {
 			background_wallpaper = std::make_unique<SwaybgInstance>(exe_path_swaybg, background_args);
-		} else {
+		} else if (config.apply_on_background) {
 			background_wallpaper = std::make_unique<AwwwInstance>(exe_path_awww, background_args);
 		}
-		backdrop_wallpaper = std::make_unique<AwwwInstance>(exe_path_awww, backdrop_args, true);
+
+		if (config.apply_on_backdrop) {
+			backdrop_wallpaper = std::make_unique<AwwwInstance>(exe_path_awww, backdrop_args, true);
+		}
 
 		bool should_continue = true;
 
 		while (should_continue) {
 			const auto current_wallpaper = wallpapers.next();
-			if (config.apply_on_backdrop && backdrop_wallpaper.has_value()) {
+			if (backdrop_wallpaper.has_value()) {
 				const auto blured_image_path = blur_image(config.tools.magick_path, current_wallpaper);
 				backdrop_wallpaper.value()->set_wallpaper(blured_image_path);
 			}
-			if (config.apply_on_background && background_wallpaper.has_value()) {
+			if (background_wallpaper.has_value()) {
 				background_wallpaper.value()->set_wallpaper(current_wallpaper);
 			}
 
