@@ -1,6 +1,6 @@
 # Niri Wallpaper
 
-This is a wrapper utility to display your wallpapers on the workspaces and the backdrop on Niri, it uses other known utilities and add some nice to have feature on top.
+This is a wrapper utility around `awww` and/or `swaybg` to display your wallpapers on Niri for the workspaces and the backdrop with some nice to have features on top.
 
 ![niri wallpaper](https://codeberg.org/vyn/niri-wallpaper/raw/branch/main/images/niri-wallpaper.png)
 
