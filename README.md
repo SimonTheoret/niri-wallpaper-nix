@@ -111,6 +111,21 @@ use the `--use-swaybg` and `--no-backdrop-wallpaper` arguments.
 
 ## Installation
 
+### Using Nix
+
+Add the following to your inputs
+
+```nix 
+niri-wallpaper.url = "git+https://codeberg.org/IceShuttle/niri-wallpaper";
+```
+
+Then depending on how you export to your home.nix or configuration.nix add to our package list
+
+```nix
+niri-wallpaper.packages.${pkgs.system}.default
+```
+
+### Manually building
 First, clone this repository `git clone --recursive https://codeberg.org/vyn/niri-wallpaper.git` (or download it the way you prefer).  
 
 You only need **gcc** and **cmake**, run these commands in the project directory:
