@@ -1,3 +1,5 @@
+Fork from https://codeberg.org/vyn/niri-wallpaper with a nix flake.
+
 # Niri Wallpaper
 
 This is a wrapper utility around `awww` and/or `swaybg` to display your wallpapers on Niri for the workspaces and the backdrop with some nice to have features on top.
